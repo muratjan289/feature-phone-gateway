@@ -2,6 +2,7 @@ package com.murat.featurephone.telegram;
 
 
 import com.murat.featurephone.persistence.entity.TelegramAccountEntity;
+import com.murat.featurephone.persistence.entity.TelegramChatEntity;
 import com.murat.featurephone.service.TelegramAccountService;
 import com.murat.featurephone.service.TelegramChatService;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +14,6 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.locks.ReentrantLock;
 
 @Slf4j
 @Service
@@ -25,6 +25,7 @@ public class TelegramChatSyncService {
     private final TelegramTdClient telegramTdClient;
     private final TelegramAccountService telegramAccountService;
     private final TelegramChatService telegramChatService;
+    private final TelegramMessageSyncService telegramMessageSyncService;
     private final AtomicBoolean syncInProgress = new AtomicBoolean(false);
 
 
@@ -65,9 +66,12 @@ public class TelegramChatSyncService {
 
             log.info(" Telegram chat synchronization completed : deactivated={}", deactivatedChatCount);
 
-            log.info("Telegram synchronization completed: main={}, archive={}, total={}",
-                    mainChatIds.size(), archivedChatIds.size(), actualChatIds);
-
+            log.info(
+                    "Telegram synchronization completed: main={}, archive={}, total={}",
+                    mainChatIds.size(),
+                    archivedChatIds.size(),
+                    actualChatIds.size()
+            );
 
     } finally {
             syncInProgress.set(false);
@@ -119,7 +123,7 @@ public class TelegramChatSyncService {
                     .getChat(chatId)
                     .get(10, TimeUnit.SECONDS);
 
-            telegramChatService.upsert(
+            TelegramChatEntity savedChat =  telegramChatService.upsert(
                     accountId,
                     chat.id,
                     chat.title,
@@ -129,7 +133,20 @@ public class TelegramChatSyncService {
 
             );
             actualChatIds.add(chatId);
-        }
+
+            try {
+                telegramMessageSyncService.syncMessages(savedChat);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw e;
+            } catch (Exception e) {
+                log.error(
+                        "Failed to synchronize messages: chatId={}",
+                        savedChat.getTelegramChatId(),
+                        e
+                );
+            }
+            }
 
         log.info("Telegram chat list synchronized: archived={}, count={}",
                 archived, chatIds.length);

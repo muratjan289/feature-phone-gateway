@@ -40,7 +40,7 @@ public class TelegramMessageService {
                             .findById(chatId)
                             .orElseThrow(() ->
                                     new IllegalArgumentException(
-                                            "Telegram chat not found" + chatId
+                                            "Telegram chat not found: " + chatId
                                     )
                             );
 
