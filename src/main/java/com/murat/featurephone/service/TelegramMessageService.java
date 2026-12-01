@@ -15,12 +15,11 @@ import java.time.LocalDateTime;
 @RequiredArgsConstructor
 public class TelegramMessageService {
 
-    private final TelegramChatRepository telegramChatRepository;
     private final TelegramMessageRepository telegramMessageRepository;
 
     @Transactional
-    public TelegramMessageEntity saveOrUpdate(
-            Long chatId,
+    public void saveOrUpdate(
+            Long internalChatId,
             Long telegramMessageId,
             Long senderId,
             String text,
@@ -30,34 +29,15 @@ public class TelegramMessageService {
 
     ){
 
-        TelegramMessageEntity message = telegramMessageRepository
-                .findByChatIdAndTelegramMessageId(
-                        chatId,
-                        telegramMessageId
-                )
-                .orElseGet(() -> {
-                    TelegramChatEntity chat = telegramChatRepository
-                            .findById(chatId)
-                            .orElseThrow(() ->
-                                    new IllegalArgumentException(
-                                            "Telegram chat not found: " + chatId
-                                    )
-                            );
+        telegramMessageRepository.upsertMessage(  internalChatId,
+                telegramMessageId,
+                senderId,
+                text,
+                outgoing,
+                sentAt,
+                contentType
+        );
 
-                    TelegramMessageEntity newMessage = new TelegramMessageEntity();
-
-                    newMessage.setChat(chat);
-                    newMessage.setTelegramMessageId(telegramMessageId);
-                    return newMessage;
-                });
-
-        message.setSenderId(senderId);
-        message.setText(text);
-        message.setOutgoing(outgoing);
-        message.setSentAt(sentAt);
-        message.setContentType(contentType);
-
-        return telegramMessageRepository.save(message);
 
     }
 }
