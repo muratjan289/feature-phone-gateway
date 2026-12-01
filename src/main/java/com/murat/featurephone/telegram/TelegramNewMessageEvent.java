@@ -1,2 +1,10 @@
-package com.murat.featurephone.telegram;public record TelegramNewMessageEvent() {
+package com.murat.featurephone.telegram;
+
+import org.drinkless.tdlib.TdApi;
+
+public record TelegramNewMessageEvent(
+
+
+        TdApi.Message message
+) {
 }

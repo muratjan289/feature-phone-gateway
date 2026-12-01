@@ -38,6 +38,21 @@ public class TelegramTdClient {
 
 
     private void handleUpdate(TdApi.Object object) {
+
+        if (object instanceof TdApi.UpdateNewMessage update) {
+
+            log.debug(
+                    "New Telegram message received: chatId={}, messageId={}",
+                    update.message.chatId,
+                    update.message.id
+            );
+
+            eventPublisher.publishEvent(
+                    new TelegramNewMessageEvent(update.message)
+            );
+
+            return;
+        }
         if (object instanceof TdApi.UpdateAuthorizationState update) {
 
             System.out.println(

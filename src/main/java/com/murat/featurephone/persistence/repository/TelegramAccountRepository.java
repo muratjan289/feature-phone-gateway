@@ -11,7 +11,7 @@ public interface TelegramAccountRepository extends JpaRepository<TelegramAccount
     List<TelegramAccountEntity> findAllUserById(Long userId);
 
     Optional<TelegramAccountEntity> findByUserIdAndTelegramUserId(
-            Long userId, Long telegramAccountId);
+            Long gatewayUserId, Long telegramUserId);
 
 
 

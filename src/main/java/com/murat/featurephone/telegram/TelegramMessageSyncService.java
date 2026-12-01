@@ -30,29 +30,30 @@ public class TelegramMessageSyncService {
                 .get(30, TimeUnit.SECONDS);
 
         for (TdApi.Message message : messages.messages) {
-            telegramMessageService.saveOrUpdate(
-                    chat.getId(),
-                    message.id,
-                    extractSenderId(message),
-                    extractText(message),
-                    message.isOutgoing,
-                    LocalDateTime.ofInstant(
-
-                            Instant.ofEpochSecond(message.date),
-                            ZoneOffset.UTC
-                    ),
-
-                    message.content.getClass().getSimpleName()
-            );
+           persistMessage(chat.getId(), message);
         }
 
         log.info(
-                "Telegram messages synchronized: chatId={}, count={}",
+                "Telegram messages synchronized: telegramChatId={}, count={}",
                 chat.getTelegramChatId(),
                 messages.messages.length
-
         );
+    }
 
+    public void persistMessage(Long internalChatId, TdApi.Message message) {
+
+        telegramMessageService.saveOrUpdate(
+                internalChatId,
+                message.id,
+                extractSenderId(message),
+                extractText(message),
+                message.isOutgoing,
+                LocalDateTime.ofInstant(
+                        Instant.ofEpochSecond(message.date),
+                        ZoneOffset.UTC
+                ),
+                message.content.getClass().getSimpleName()
+        );
     }
     private Long extractSenderId(TdApi.Message message) {
         if (message.senderId instanceof TdApi.MessageSenderUser sender) {
