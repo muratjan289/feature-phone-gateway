@@ -1,12 +1,14 @@
 package com.murat.featurephone.telegram;
 
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.threads.ThreadPoolExecutor;
 import org.drinkless.tdlib.Client;
 import org.drinkless.tdlib.TdApi;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
 
 @Slf4j
 @Component
@@ -33,7 +35,24 @@ public class TelegramTdClient {
     }
 
 
+
+
     private void handleUpdate(TdApi.Object object) {
+
+        if (object instanceof TdApi.UpdateNewMessage update) {
+
+            log.debug(
+                    "New Telegram message received: chatId={}, messageId={}",
+                    update.message.chatId,
+                    update.message.id
+            );
+
+            eventPublisher.publishEvent(
+                    new TelegramNewMessageEvent(update.message)
+            );
+
+            return;
+        }
         if (object instanceof TdApi.UpdateAuthorizationState update) {
 
             System.out.println(
