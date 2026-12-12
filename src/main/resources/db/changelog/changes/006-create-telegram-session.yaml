@@ -1,0 +1,96 @@
+databaseChangeLog:
+  - changeSet:
+      id: 006-create-telegram-session
+      author: murat
+      changes:
+        - createTable:
+            tableName: telegram_session
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_telegram_session
+                    nullable: false
+
+              - column:
+                  name: gateway_user_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: telegram_account_id
+                  type: BIGINT
+                  constraints:
+                    nullable: true
+
+              - column:
+                  name: restore_enabled
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMPTZ
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: updated_at
+                  type: TIMESTAMPTZ
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            constraintName: fk_telegram_session_gateway_user
+            baseTableName: telegram_session
+            baseColumnNames: gateway_user_id
+            referencedTableName: gateway_user
+            referencedColumnNames: id
+
+        - addUniqueConstraint:
+            tableName: telegram_account
+            columnNames: user_id, id
+            constraintName: uq_telegram_account_owner_id
+
+        - addForeignKeyConstraint:
+            constraintName: fk_telegram_session_account_owner
+            baseTableName: telegram_session
+            baseColumnNames: gateway_user_id, telegram_account_id
+            referencedTableName: telegram_account
+            referencedColumnNames: user_id, id
+
+        - createIndex:
+            tableName: telegram_session
+            indexName: idx_telegram_session_gateway_user
+            columns:
+              - column:
+                  name: gateway_user_id
+
+        - createIndex:
+            tableName: telegram_session
+            indexName: idx_telegram_session_account
+            columns:
+              - column:
+                  name: telegram_account_id
+
+        - sql:
+            sql: |
+              ALTER TABLE telegram_session
+              ADD CONSTRAINT chk_telegram_session_restore
+              CHECK (
+                  restore_enabled = FALSE
+                  OR telegram_account_id IS NOT NULL
+              );
+
+        - sql:
+            sql: |
+              CREATE UNIQUE INDEX uq_telegram_session_restorable_account
+              ON telegram_session (telegram_account_id)
+              WHERE restore_enabled = TRUE;

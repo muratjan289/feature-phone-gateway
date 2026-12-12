@@ -13,3 +13,10 @@ databaseChangeLog:
 
   - include:
       file: db/changelog/changes/005-add-chat-active-status.yaml
+
+  - include:
+
+      file: db/changelog/changes/006-create-telegram-session.yaml
+
+  - include:
+      file: db/changelog/changes/007-add-gateway-user-password.yaml

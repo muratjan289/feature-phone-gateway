@@ -1,59 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0">
-    <title>Telegram Login</title>
+    <title>Telegram Authorization</title>
     <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<div class="phone">
-    <div class="header">
-        TELEGRAM LOGIN
-    </div>
-    <form action="/telegram/auth/phone" method="post">
-        <div>
-            <label for="phone">Phone number:</label>
-        </div>
-        <div>
-            <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    placeholder="+905..."
-                    required>
-        </div>
-        <div>
-            <button type="submit">
-                CONTINUE
-            </button>
-        </div>
+
+<h3>TELEGRAM LOGIN</h3>
+
+<div th:text="${status}"></div>
+
+<div th:if="${status.name() == 'AUTHORIZING'}">
+
+    <form th:if="${stage.name() == 'WAIT_PHONE_NUMBER'}"
+          th:action="@{/telegram/sessions/{id}/auth/phone(id=${sessionId})}"
+          method="post">
+
+        <label>Phone number</label>
+        <input type="tel" name="phone"
+               placeholder="+90..." required>
+
+        <button type="submit">NEXT</button>
     </form>
 
-    <hr>
-    <form action="/telegram/auth/code" method="post">
-        <div>
-            <label for="code">Telegram code:</label>
-        </div>
-        <div>
-            <input type="text"
-                   id="code"
-                   name="code"
-                   inputmode="numeric"
-                   maxlength="5"
-                   required>
-        </div>
-        <div>
-            <button type="submit">
-                LOGIN
-            </button>
-        </div>
+    <form th:if="${stage.name() == 'WAIT_CODE'}"
+          th:action="@{/telegram/sessions/{id}/auth/code(id=${sessionId})}"
+          method="post">
+
+        <label>Verification code</label>
+        <input type="text" name="code"
+               autocomplete="one-time-code" required>
+
+        <button type="submit">VERIFY</button>
     </form>
 
-    <div class="footer">
-        <a href="/">BACK</a>
-    </div>
+    <form th:if="${stage.name() == 'WAIT_PASSWORD'}"
+          th:action="@{/telegram/sessions/{id}/auth/password(id=${sessionId})}"
+          method="post">
+
+        <label>Telegram password</label>
+        <input type="password" name="password" required>
+
+        <button type="submit">LOGIN</button>
+    </form>
+
 </div>
+
+<p th:if="${status.name() == 'FAILED'}">
+    Authorization failed.
+</p>
+
+<a th:href="@{/telegram/sessions/{id}/auth(id=${sessionId})}">
+    REFRESH
+</a>
+
+<br>
+
+<a href="/telegram/sessions">BACK</a>
+
 </body>
 </html>

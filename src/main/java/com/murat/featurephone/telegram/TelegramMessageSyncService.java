@@ -18,14 +18,13 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor
 public class TelegramMessageSyncService {
 
-    private final TelegramTdClient telegramTdClient;
     private final TelegramMessageService telegramMessageService;
 
 
 
-    public void syncMessages(TelegramChatEntity chat)throws Exception{
+    public void syncMessages(TelegramTdClient client, TelegramChatEntity chat)throws Exception{
 
-        TdApi.Messages messages = telegramTdClient
+        TdApi.Messages messages = client
                 .getChatHistory(chat.getTelegramChatId(), 20)
                 .get(30, TimeUnit.SECONDS);
 

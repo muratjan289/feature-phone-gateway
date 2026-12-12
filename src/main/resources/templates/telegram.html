@@ -22,7 +22,8 @@
 
         <a class="chat-link"
            th:each="chat : ${chats}"
-           th:href="@{/telegram/chats/{id}(id=${chat.id})}"
+           th:href="@{/telegram/sessions/{sessionId}/chats/{chatId}
+   (sessionId=${sessionId},chatId=${chat.id})}"
            th:text="${chat.displayTitle()}">
             Chat
         </a>
@@ -30,7 +31,7 @@
     </div>
 
     <div class="footer">
-        <a href="/">BACK</a>
+        <a href="/telegram/sessions">BACK</a>
     </div>
 
 </div>

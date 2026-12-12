@@ -13,6 +13,7 @@ build/
 *.war
 *.nar
 *.ear
+.run/
 
 ### TDLib ###
 tdlib-data/

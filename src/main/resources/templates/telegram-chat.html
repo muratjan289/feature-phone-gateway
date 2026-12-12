@@ -42,7 +42,7 @@
     </div>
 
     <!-- The open chat name -->
-    <form th:action="@{/telegram/chats/{id}/messages(id=${chat.id})}"
+    <form th:action="@{/telegram/sessions/{sessionId}/chats/{chatId}/messages(sessionId=${sessionId},chatId=${chat.id})}"
           method="post">
 
         <input type="text"
@@ -57,7 +57,9 @@
 
 
     <div class="footer">
-        <a href="/telegram">BACK</a>
+        <a th:href="@{/telegram/sessions/{sessionId}/chats(sessionId=${sessionId})}">
+            BACK
+        </a>
     </div>
 
 </div>

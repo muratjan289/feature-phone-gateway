@@ -1,44 +1,41 @@
 package com.murat.featurephone.service;
 
-
-import com.murat.featurephone.persistence.entity.GatewayUserEntity;
 import com.murat.featurephone.persistence.entity.TelegramAccountEntity;
-import com.murat.featurephone.persistence.repository.GatewayUserRepository;
 import com.murat.featurephone.persistence.repository.TelegramAccountRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
 public class TelegramAccountService {
 
     private final TelegramAccountRepository telegramAccountRepository;
-    private final GatewayUserRepository gatewayUserRepository;
-
 
     @Transactional
-    public TelegramAccountEntity getOrCreateTelegramAccount(Long gatewayUserId, Long telegramUserId) {
+    public TelegramAccountEntity getOrCreateTelegramAccount(
+            Long gatewayUserId,
+            Long telegramUserId
+    ) {
 
-        return telegramAccountRepository.
-                findByUserIdAndTelegramUserId(gatewayUserId, telegramUserId)
-                .orElseGet(() -> {
-                        GatewayUserEntity user = gatewayUserRepository
-                        .findById(gatewayUserId)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Gateway user not found"
-                                ));
+        Objects.requireNonNull(gatewayUserId);
+        Objects.requireNonNull(telegramUserId);
 
-                        TelegramAccountEntity telegramAccount = new TelegramAccountEntity();
-                        telegramAccount.setUser(user);
-                        telegramAccount.setTelegramUserId(telegramUserId);
+        telegramAccountRepository.insertIfAbsent(
+                gatewayUserId,
+                telegramUserId
+        );
 
-                        return telegramAccountRepository.save(telegramAccount);
-    });
+        return telegramAccountRepository
+                .findByUserIdAndTelegramUserId(
+                        gatewayUserId,
+                        telegramUserId
+                )
+                .orElseThrow(() -> new IllegalStateException(
+                        "Telegram account not found after insert: " +
+                                telegramUserId
+                ));
     }
-
-
-
-
 }

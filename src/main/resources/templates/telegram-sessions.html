@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+    <title>Telegram Sessions</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<h3>TELEGRAM</h3>
+
+<form th:action="@{/telegram/sessions}" method="post">
+    <button type="submit">ADD ACCOUNT</button>
+</form>
+
+<hr>
+
+<div th:each="session : ${sessions}">
+    <a th:href="@{/telegram/sessions/{id}/auth(id=${session.sessionId()})}">
+        Telegram Account
+    </a>
+
+    <div th:text="${session.status()}"></div>
+
+    <hr>
+</div>
+
+<a href="/">BACK</a>
+
+</body>
+</html>
