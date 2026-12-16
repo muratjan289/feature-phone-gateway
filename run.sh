@@ -8,4 +8,7 @@ set -a
 source .env
 set +a
 
-exec mvn spring-boot:run
+: "${TDLIB_NATIVE_PATH:?TDLIB_NATIVE_PATH is not configured}"
+
+exec mvn spring-boot:run \
+  -Dspring-boot.run.jvmArguments="-Djava.library.path=${TDLIB_NATIVE_PATH}"

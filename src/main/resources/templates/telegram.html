@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
@@ -12,29 +12,27 @@
 
 <body>
 
-<div class="phone">
+<h1>TELEGRAM</h1>
 
-    <div class="header">
-        TELEGRAM
-    </div>
+<div class="chat-list">
 
-    <div class="chat-list">
+    <div th:each="chat, stat : ${chats}">
 
         <a class="chat-link"
-           th:each="chat : ${chats}"
-           th:href="@{/telegram/sessions/{sessionId}/chats/{chatId}
-   (sessionId=${sessionId},chatId=${chat.id})}"
-           th:text="${chat.displayTitle()}">
-            Chat
+           th:href="@{/telegram/sessions/{sessionId}/chats/{chatId}(sessionId=${sessionId},chatId=${chat.id})}">
+
+            <span th:text="${stat.count}"></span>.
+            <span th:text="${chat.displayTitle()}"></span>
+
         </a>
 
     </div>
 
-    <div class="footer">
-        <a href="/telegram/sessions">BACK</a>
-    </div>
-
 </div>
+
+<hr>
+
+<a href="/telegram/sessions">BACK</a>
 
 </body>
 </html>

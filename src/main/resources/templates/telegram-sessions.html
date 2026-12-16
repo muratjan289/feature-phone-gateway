@@ -17,12 +17,13 @@
 
 <hr>
 
-<div th:each="session : ${sessions}">
-    <a th:href="@{/telegram/sessions/{id}/auth(id=${session.sessionId()})}">
+<div th:each="telegramSession : ${sessions}">
+
+    <a th:href="@{/telegram/sessions/{id}/auth(id=${telegramSession.sessionId()})}">
         Telegram Account
     </a>
 
-    <div th:text="${session.status()}"></div>
+    <div th:text="${telegramSession.status()}"></div>
 
     <hr>
 </div>

@@ -67,13 +67,27 @@ public class TelegramTdClient {
                     "TDLib client has already been started"
             );
         }
+
         try {
+            Client.execute(new TdApi.SetLogVerbosityLevel(1));
+
             Client nativeClient = Client.create(
                     this::handleUpdate,
                     null,
                     null
             );
+
             clientFuture.complete(nativeClient);
+
+        } catch (Client.ExecutionException | LinkageError e) {
+            IllegalStateException failure = new IllegalStateException(
+                    "Failed to initialize TDLib client: " + sessionId,
+                    e
+            );
+
+            clientFuture.completeExceptionally(failure);
+            throw failure;
+
         } catch (RuntimeException e) {
             clientFuture.completeExceptionally(e);
             throw e;
